@@ -1,8 +1,6 @@
 # instinctweb
 
-Landing page v3 (filler copy). Next.js 16, Tailwind 4, GSAP ScrollTrigger + Lenis, Instrument Serif + Geist.
+Landing page v4 (filler copy, placeholder brand "Northwind"). Next.js, Tailwind 4.
 
     npm install
     npm run dev
-
-Copy: components/copy.ts. Motion: components/Motion.tsx.

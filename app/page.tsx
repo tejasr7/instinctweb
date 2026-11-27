@@ -1,207 +1,105 @@
-import Motion from "@/components/Motion";
-import { copy } from "@/components/copy";
+import { Reveal, Spotlight, Count, ProductTabs, Pricing } from "@/components/Client";
 
-const slabs = [
-  { n: 479, t: "Add retry to sender", hot: false },
-  { n: 480, t: "Cap retries on 4xx", hot: false },
-  { n: 481, t: "Log delivery attempts", hot: false },
-  { n: 482, t: "Webhook docs", hot: false },
-  { n: 483, t: "Ship v2 endpoint", hot: true },
+const logos = ["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Soylent", "Stark", "Wayne", "Vandelay", "Pied Piper"];
+const bento = [
+  { t: "Instant previews", d: "Every change gets its own live URL in seconds, so feedback happens on the real thing.", c: "md:col-span-2", viz: "preview" },
+  { t: "Zero-config CI", d: "Sensible defaults that just work. Tune it only when you want to.", c: "", viz: "ci" },
+  { t: "Safe rollouts", d: "Canary, percent-based and instant rollback built in.", c: "", viz: "roll" },
+  { t: "Insights that matter", d: "See where time goes from first commit to production. No dashboards to build.", c: "md:col-span-2", viz: "insight" },
+];
+const faqs = [
+  ["How long does setup take?", "Most teams connect their repo and ship their first change in under ten minutes."],
+  ["Can I self-host?", "Yes. The Scale plan includes a self-hosted option with the same features."],
+  ["Is there a free trial?", "Every paid plan starts with a 14 day trial. No card needed."],
+  ["How does billing work?", "Per active seat, monthly or yearly. Add or remove seats whenever you like."],
 ];
 
-function Arrow({ c = "currentColor" }: { c?: string }) {
-  return <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9m0 0L8 4m4 4l-4 4" stroke={c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+function Viz({ k }: { k: string }) {
+  if (k === "preview") return (
+    <div className="mt-6 grid grid-cols-3 gap-3">{["feat/login", "fix/cart", "feat/search"].map((b, n) => (
+      <div key={b} className="rounded-xl border border-white/10 bg-black/30 p-3"><div className="h-20 rounded-lg bg-gradient-to-br from-[#6d5cf5]/60 to-[#4cc9f0]/40" style={{ opacity: 1 - n * 0.15 }} /><div className="mt-3 font-mono text-[11px] text-white/60">{b}</div><div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-300"><span className="dot h-1.5 w-1.5 rounded-full bg-emerald-300" />Ready</div></div>))}</div>);
+  if (k === "ci") return (
+    <div className="mt-6 space-y-2 font-mono text-[11px]">{["lint", "types", "tests", "build"].map((s) => (<div key={s} className="flex items-center justify-between rounded-lg bg-black/30 px-3 py-2"><span className="text-white/70">{s}</span><span className="text-emerald-300">passed</span></div>))}</div>);
+  if (k === "roll") return (
+    <div className="mt-6"><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[68%] rounded-full bg-gradient-to-r from-[#8b7bff] to-[#7cf2c4]" /></div><div className="mt-3 flex justify-between font-mono text-[11px] text-white/55"><span>5%</span><span className="text-white">68% live</span><span>100%</span></div></div>);
+  return (
+    <svg viewBox="0 0 400 110" className="mt-6 w-full"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#8b7bff" stopOpacity=".5" /><stop offset="1" stopColor="#8b7bff" stopOpacity="0" /></linearGradient></defs>
+      <path d="M0 90 C40 80 60 85 100 60 S160 70 200 45 S290 55 330 25 S380 20 400 10 V110 H0Z" fill="url(#g)" /><path d="M0 90 C40 80 60 85 100 60 S160 70 200 45 S290 55 330 25 S380 20 400 10" fill="none" stroke="#8b7bff" strokeWidth="2.5" /></svg>);
 }
 
 export default function Page() {
   return (
-    <Motion>
-      <div data-cursor className="pointer-events-none fixed left-0 top-0 z-[100] hidden h-3 w-3 rounded-full bg-white mix-blend-difference [@media(pointer:fine)]:block" />
-
-      {/* NAV */}
-      <header data-nav className="fixed inset-x-0 top-0 z-50 mix-blend-difference">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-5 text-white md:px-10">
-          <a href="#" className="serif text-3xl leading-none">{copy.name}</a>
-          <nav className="hidden items-center gap-9 text-sm md:flex">
-            <a href="#process">Process</a><a href="#features">Features</a><a href="#results">Results</a>
-          </nav>
-          <a href="#cta" className="rounded-full border border-white px-4 py-2 text-sm">Get started</a>
+    <main className="relative">
+      <nav className="fixed inset-x-0 top-0 z-50 border-b border-white/[.06] bg-[#07070b]/70 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <a href="#" className="flex items-center gap-2 font-semibold tracking-tight"><span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#9a8cff] to-[#4cc9f0] text-black">N</span>Northwind</a>
+          <div className="hidden gap-8 text-sm text-white/60 md:flex"><a href="#product" className="hover:text-white">Product</a><a href="#features" className="hover:text-white">Features</a><a href="#pricing" className="hover:text-white">Pricing</a><a href="#faq" className="hover:text-white">FAQ</a></div>
+          <div className="flex items-center gap-2"><a href="#" className="hidden px-3 text-sm text-white/70 hover:text-white sm:block">Log in</a><a href="#pricing" className="btn btn-primary !py-2 !text-sm">Get started</a></div>
         </div>
-      </header>
+      </nav>
 
-      {/* HERO */}
-      <section className="relative overflow-hidden px-5 pb-24 pt-32 md:px-10 md:pt-40">
-        <div className="mx-auto grid max-w-[1400px] items-center gap-10 lg:grid-cols-[1.15fr_.85fr]">
-          <div>
-            <p data-hero className="mb-8 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.2em]"><span className="h-2 w-2 rounded-full bg-vm" />{copy.tag}</p>
-            <h1 className="serif text-[22vw] leading-[.82] sm:text-[17vw] lg:text-[11.5vw] xl:text-[10.5rem]">
-              <span className="line-mask"><span data-line>{copy.headline[0]}</span></span>
-              <span className="line-mask"><span data-line className="italic text-vm">{copy.headline[1]}</span></span>
-            </h1>
-            <p data-hero className="mt-10 max-w-md text-lg leading-snug text-ink/70">{copy.sub}</p>
-            <div data-hero className="mt-10 flex flex-wrap gap-3">
-              <a data-magnet href="#cta" className="ink-btn">Start free <Arrow /></a>
-              <a data-magnet href="#process" className="line-btn">See how it works</a>
-            </div>
-          </div>
+      <section className="relative overflow-hidden px-5 pb-24 pt-36 md:pt-44">
+        <div className="grid-bg absolute inset-0" />
+        <div className="glow -left-20 top-0 h-[420px] w-[420px] bg-[#6d5cf5]/45" /><div className="glow -right-24 top-24 h-[380px] w-[380px] bg-[#4cc9f0]/25" />
+        <div className="relative mx-auto max-w-4xl text-center">
+          <Reveal><a href="#features" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1.5 pl-2 pr-4 text-xs text-white/75"><span className="rounded-full bg-gradient-to-r from-[#8b7bff] to-[#4cc9f0] px-2 py-0.5 font-semibold text-black">New</span>Instant previews are here &rarr;</a></Reveal>
+          <Reveal delay={80}><h1 className="grad-text mt-7 text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-7xl md:text-[5.6rem]">Ship software<br />without the <span className="grad-accent">chaos.</span></h1></Reveal>
+          <Reveal delay={160}><p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-white/60">Filler pitch: one honest sentence about what your product does. Faster reviews, calmer releases, and a team that actually enjoys shipping.</p></Reveal>
+          <Reveal delay={240}><div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"><a href="#pricing" className="btn btn-primary w-full sm:w-auto">Start for free &rarr;</a><a href="#product" className="btn btn-ghost w-full sm:w-auto">See how it works</a></div><p className="mt-4 text-xs text-white/40">Free forever for small teams. No card needed.</p></Reveal>
+        </div>
+        <Reveal delay={320} className="relative mx-auto mt-16 max-w-5xl"><div className="float" id="product"><ProductTabs /></div></Reveal>
+      </section>
 
-          <div className="relative mx-auto h-[420px] w-full max-w-[560px] md:h-[560px]" style={{ perspective: 1800 }}>
-            <div data-stack className="stack3d absolute inset-0 origin-center scale-[.72] sm:scale-100">
-              {slabs.map((s, i) => (
-                <div key={s.n} data-slab className={`slab ${s.hot ? "hot" : ""}`} style={{ transform: `translateZ(${i * 26}px)` }}>
-                  <div className="flex items-center justify-between"><span className="opacity-60">#{s.n}</span><span className={s.hot ? "text-white" : "text-vm"}>{s.hot ? "ready to merge" : "approved"}</span></div>
-                  <p className="serif mt-3 text-2xl leading-none" style={{ fontFamily: "var(--font-serif)" }}>{s.t}</p>
-                  <div className="mt-4 space-y-1.5 opacity-80">
-                    <p className="truncate">+ const res = await send(payload)</p>
-                    <p className="truncate opacity-60">- await send(payload)</p>
-                    <p className="truncate">+ log.info(&quot;delivery&quot;, res.status)</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <svg data-badge className="spin absolute -left-2 bottom-2 hidden h-28 w-28 md:block" viewBox="0 0 120 120">
-              <defs><path id="c" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
-              <text fontSize="11.5" fontFamily="var(--font-geist-mono)" letterSpacing="3.2" fill="#0e0e0c"><textPath href="#c">SCROLL TO SPLIT THE STACK • SCROLL •</textPath></text>
-            </svg>
-          </div>
+      <section className="border-y border-white/[.06] py-10">
+        <p className="mb-6 text-center text-xs uppercase tracking-[.2em] text-white/40">Trusted by teams who ship</p>
+        <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]"><div className="marquee flex w-max gap-14 pr-14">{[...logos, ...logos].map((l, n) => (<span key={n} className="text-2xl font-semibold tracking-tight text-white/35">{l}</span>))}</div></div>
+      </section>
+
+      <section id="features" className="mx-auto max-w-6xl px-5 py-28">
+        <Reveal><div className="max-w-2xl"><p className="text-sm font-medium text-[#8b7bff]">Features</p><h2 className="grad-text mt-3 text-4xl font-semibold tracking-tight md:text-6xl">Everything you need. Nothing you don&apos;t.</h2></div></Reveal>
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          {bento.map((b, n) => (
+            <Reveal key={b.t} delay={n * 80} className={b.c}>
+              <Spotlight className="card card-hover h-full p-7"><h3 className="text-xl font-semibold tracking-tight">{b.t}</h3><p className="mt-2 max-w-md text-sm leading-relaxed text-white/60">{b.d}</p><Viz k={b.viz} /></Spotlight>
+            </Reveal>))}
         </div>
       </section>
 
-      {/* MARQUEE */}
-      <section className="overflow-hidden border-y border-ink py-5">
-        <div className="marquee serif flex w-max items-center gap-10 whitespace-nowrap pr-10 text-5xl md:text-7xl">
-          {[...copy.marquee, ...copy.marquee, ...copy.marquee, ...copy.marquee].map((w, i) => (
-            <span key={i} className="flex items-center gap-10"><span className={i % 2 ? "italic text-vm" : ""}>{w}</span><span className="text-2xl">✦</span></span>
-          ))}
+      <section className="mx-auto max-w-6xl px-5">
+        <div className="card grid gap-10 p-10 text-center md:grid-cols-3">
+          {[[40, "%", "faster to merge"], [12000, "+", "teams on board"], [99, ".9%", "uptime"]].map(([v, s, l]) => (
+            <div key={String(l)}><div className="grad-text text-5xl font-semibold tracking-tight md:text-6xl"><Count to={v as number} suffix={s as string} /></div><div className="mt-2 text-sm text-white/55">{l}</div></div>))}
         </div>
       </section>
 
-      {/* STATEMENT */}
-      <section className="mx-auto max-w-[1200px] px-5 py-28 md:px-10 md:py-44">
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[.2em]">(Our belief)</p>
-        <p data-scrub className="serif text-[2.6rem] leading-[1.02] sm:text-6xl md:text-[5.5rem]">
-          {copy.statement.map(([w, hl], i) => <span key={i} data-w className={`inline-block ${hl ? "italic" : ""}`} data-hl={hl ? "1" : ""}>{w}&nbsp;</span>)}
-        </p>
+      <section className="mx-auto max-w-4xl px-5 py-28 text-center">
+        <Reveal><p className="grad-text text-2xl font-medium leading-snug tracking-tight md:text-4xl">&ldquo;Filler testimonial. We went from waiting days on reviews to shipping several times a day. It&apos;s the first tool the whole team actually likes.&rdquo;</p>
+          <div className="mt-8 flex items-center justify-center gap-3 text-left"><span className="h-11 w-11 rounded-full bg-gradient-to-br from-[#8b7bff] to-[#4cc9f0]" /><div><div className="text-sm font-medium">Jane Doe</div><div className="text-xs text-white/50">VP Engineering, Acme</div></div></div></Reveal>
       </section>
 
-      {/* PROCESS: dark, pinned horizontal */}
-      <section id="process" data-process className="relative overflow-hidden rounded-t-[2.5rem] bg-ink text-paper md:rounded-t-[4rem]">
-        <div className="flex h-screen flex-col justify-center">
-          <div className="mx-auto mb-6 flex w-full max-w-[1400px] items-end justify-between px-5 md:mb-10 md:px-10">
-            <p className="font-mono text-[11px] uppercase tracking-[.2em] text-paper/60">(Process)</p>
-            <p className="font-mono text-[11px] uppercase tracking-[.2em] text-paper/60"><span data-pcount>01</span> / 03</p>
-          </div>
-          <div data-track className="flex w-max">
-            {copy.chapters.map((c, i) => (
-              <div key={c.n} data-panel className="flex h-[68vh] w-screen shrink-0 flex-col justify-between px-5 md:grid md:grid-cols-2 md:items-center md:gap-10 md:px-[max(2.5rem,calc((100vw-1400px)/2+2.5rem))]">
-                <div>
-                  <p className="outline-num serif text-[7rem] leading-[.8] md:text-[16rem]">{c.n}</p>
-                  <h2 className="serif mt-2 text-[4.5rem] leading-[.9] md:text-[9rem]">{c.title}<span className="text-vm">.</span></h2>
-                  <p className="mt-4 max-w-md text-base text-paper/60 md:text-lg">{c.body}</p>
-                </div>
-                <div data-vis={i} className="relative h-40 md:h-[420px]">
-                  {i === 0 && (
-                    <div className="absolute inset-0 flex flex-col justify-center gap-3">
-                      {[88, 72, 56, 40].map((w, k) => (
-                        <div key={k} data-bar className={`h-10 rounded-full border border-paper/40 md:h-16 ${k === 3 ? "bg-vm border-vm" : ""}`} style={{ width: `${w}%`, marginLeft: `${(3 - k) * 4}%` }} />
-                      ))}
-                    </div>
-                  )}
-                  {i === 1 && (
-                    <div className="absolute inset-0 flex flex-col justify-center gap-3 md:gap-5">
-                      {["Limit retries to 5xx.", "Nice, add a test?", "Approved. Ship it."].map((t, k) => (
-                        <div key={t} data-bar className={`w-fit max-w-[90%] rounded-2xl px-4 py-3 text-sm md:px-6 md:py-5 md:text-xl ${k === 2 ? "ml-auto bg-vm text-white" : "border border-paper/30"}`} style={{ marginLeft: k === 1 ? "12%" : undefined }}>{t}</div>
-                      ))}
-                    </div>
-                  )}
-                  {i === 2 && (
-                    <div className="absolute inset-0 grid place-items-center">
-                      <div className="relative grid h-36 w-36 place-items-center rounded-full border border-paper/30 md:h-80 md:w-80">
-                        <div data-bar className="absolute inset-3 rounded-full bg-vm md:inset-6" />
-                        <svg data-bar className="relative h-14 w-14 md:h-32 md:w-32" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+      <section id="pricing" className="mx-auto max-w-6xl px-5 pb-28">
+        <Reveal><div className="mb-10 text-center"><p className="text-sm font-medium text-[#8b7bff]">Pricing</p><h2 className="grad-text mt-3 text-4xl font-semibold tracking-tight md:text-6xl">Simple, honest pricing.</h2></div></Reveal>
+        <Pricing />
+      </section>
+
+      <section id="faq" className="mx-auto max-w-3xl px-5 pb-28">
+        <h2 className="grad-text mb-10 text-center text-4xl font-semibold tracking-tight">Questions, answered.</h2>
+        <div className="space-y-3">{faqs.map(([q, a]) => (
+          <details key={q} className="card group px-6 py-5"><summary className="flex items-center justify-between gap-4 font-medium">{q}<span className="plus text-2xl font-light text-white/50 transition-transform">+</span></summary><p className="mt-3 text-sm leading-relaxed text-white/60">{a}</p></details>))}</div>
+      </section>
+
+      <section className="px-5 pb-24">
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#2a2170] via-[#171233] to-[#0b1a2a] p-10 text-center md:p-20">
+          <div className="glow left-1/2 top-0 h-72 w-72 -translate-x-1/2 bg-[#8b7bff]/40" />
+          <h2 className="grad-text relative text-4xl font-semibold tracking-tight md:text-6xl">Ready to ship calmly?</h2>
+          <p className="relative mx-auto mt-4 max-w-md text-white/65">Join thousands of teams. Set up in minutes, free to start.</p>
+          <a href="#pricing" className="btn btn-primary relative mt-8">Get started free &rarr;</a>
         </div>
       </section>
 
-      {/* FEATURES INDEX */}
-      <section id="features" className="bg-ink px-5 pb-32 pt-24 text-paper md:px-10 md:pb-44">
-        <div className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.3fr_.7fr]">
-          <div>
-            <p className="mb-8 font-mono text-[11px] uppercase tracking-[.2em] text-paper/60">(Features)</p>
-            <ul className="border-t border-paper/20">
-              {copy.features.map((f, i) => (
-                <li key={f.t} data-row data-i={`0${i + 1}`} data-d={f.d} data-tag={f.tag} className="group cursor-pointer border-b border-paper/20 py-5 md:py-7">
-                  <div className="flex items-baseline justify-between gap-6">
-                    <h3 className="serif text-4xl leading-none transition-all duration-500 group-hover:translate-x-4 group-hover:italic group-hover:text-vm md:text-7xl">{f.t}</h3>
-                    <span className="font-mono text-xs text-paper/50">0{i + 1}</span>
-                  </div>
-                  <p className="mt-3 text-sm text-paper/55 md:hidden">{f.d}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="relative hidden md:block">
-            <div className="sticky top-32 rounded-3xl border border-paper/20 p-8">
-              <p data-pv-tag className="font-mono text-[11px] uppercase tracking-[.2em] text-vm">{copy.features[0].tag}</p>
-              <p data-pv-num className="outline-num serif mt-6 text-[10rem] leading-[.8]">01</p>
-              <p data-pv-d className="mt-8 text-lg text-paper/70">{copy.features[0].d}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* STATS */}
-      <section id="results" className="bg-ink px-5 pb-28 text-paper md:px-10">
-        <div className="mx-auto grid max-w-[1400px] gap-10 border-t border-paper/20 pt-16 md:grid-cols-3">
-          {copy.stats.map((s) => (
-            <div key={s.label}>
-              <p className="serif text-[6rem] leading-[.85] md:text-[7.5rem] xl:text-[8.5rem]"><span data-count={s.value}>0</span><span className="italic text-vm">{s.suffix}</span></p>
-              <p className="mt-4 font-mono text-[11px] uppercase tracking-[.2em] text-paper/55">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* QUOTE (paper again) */}
-      <section className="rounded-t-[2.5rem] bg-paper px-5 py-28 md:rounded-t-[4rem] md:px-10 md:py-44" style={{ marginTop: "-2.5rem", position: "relative" }}>
-        <div className="mx-auto max-w-[1100px] text-center">
-          <p className="serif text-[5rem] leading-none text-vm">&ldquo;</p>
-          <p data-reveal className="serif text-4xl leading-[1.05] md:text-7xl">{copy.quote}</p>
-          <p data-reveal className="mt-10 font-mono text-[11px] uppercase tracking-[.2em]">{copy.quoteBy}</p>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section id="cta" className="relative overflow-hidden bg-vm px-5 py-28 text-ink md:px-10 md:py-44">
-        <span aria-hidden className="spin pointer-events-none absolute -right-[8vw] top-1/2 -translate-y-1/2 select-none text-[48vw] leading-none text-ink/90 md:text-[34vw]">✦</span>
-        <div className="mx-auto max-w-[1400px]">
-          <h2 className="serif text-[18vw] leading-[.84] sm:text-[14vw] md:text-[11vw]">
-            <span className="line-mask"><span data-cta-line>{copy.cta[0]}</span></span>
-            <span className="line-mask"><span data-cta-line className="italic">{copy.cta[1]}</span></span>
-          </h2>
-          <div data-reveal className="mt-14 flex flex-wrap items-center gap-6">
-            <a data-magnet href="#" className="ink-btn">Get started free <Arrow /></a>
-            <p className="max-w-xs text-ink/75">Filler: free to start, no card needed, cancel any time.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="overflow-hidden bg-ink px-5 pt-16 text-paper md:px-10">
-        <div className="mx-auto grid max-w-[1400px] gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-          <p className="serif text-4xl">{copy.name}</p>
-          {copy.footerCols.map((c) => (
-            <div key={c.h}><p className="mb-4 font-mono text-[11px] uppercase tracking-[.2em] text-paper/50">{c.h}</p><ul className="space-y-2 text-paper/80">{c.l.map((x) => <li key={x}><a href="#">{x}</a></li>)}</ul></div>
-          ))}
-        </div>
-        <p data-wordmark className="serif select-none whitespace-nowrap pt-10 text-center text-[21vw] leading-[.78] text-paper/10">productname</p>
+      <footer className="border-t border-white/[.06] px-5 py-12">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 text-sm text-white/45 md:flex-row"><span>&copy; 2026 Northwind. Placeholder brand.</span><div className="flex gap-6"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div></div>
       </footer>
-    </Motion>
+    </main>
   );
 }
