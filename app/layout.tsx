@@ -1,0 +1,10 @@
+import "./globals.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+export const metadata: Metadata = { title: "Product Name: ship in layers", description: "Placeholder landing page." };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (<html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}><body className="grain">{children}</body></html>);
+}
