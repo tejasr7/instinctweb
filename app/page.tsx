@@ -1,105 +1,132 @@
-import { Reveal, Spotlight, Count, ProductTabs, Pricing } from "@/components/Client";
+import { Nav, Logo } from "@/components/Nav";
 
-const logos = ["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Soylent", "Stark", "Wayne", "Vandelay", "Pied Piper"];
-const bento = [
-  { t: "Instant previews", d: "Every change gets its own live URL in seconds, so feedback happens on the real thing.", c: "md:col-span-2", viz: "preview" },
-  { t: "Zero-config CI", d: "Sensible defaults that just work. Tune it only when you want to.", c: "", viz: "ci" },
-  { t: "Safe rollouts", d: "Canary, percent-based and instant rollback built in.", c: "", viz: "roll" },
-  { t: "Insights that matter", d: "See where time goes from first commit to production. No dashboards to build.", c: "md:col-span-2", viz: "insight" },
+const Check = () => (<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-none"><path d="m5 12 5 5 9-10" /></svg>);
+
+function PRMock() {
+  const files = [["app/api/orders.ts", "+42 -8"], ["lib/queue.ts", "+18 -3"], ["tests/orders.test.ts", "+64"]];
+  return (
+    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_0_rgba(0,0,0,.03),0_30px_60px_-30px_rgba(0,0,0,.25)]">
+      <div className="flex items-center justify-between border-b border-line px-5 py-3 text-sm">
+        <div className="flex items-center gap-3"><span className="rounded-full bg-[#e8f3ea] px-2 py-0.5 text-xs font-medium text-[#1d6b34]">Open</span><b className="font-medium">Add retry queue for failed orders</b><span className="hidden text-mute sm:inline">#482</span></div>
+        <span className="hidden font-mono text-xs text-mute sm:block">3 of 4 in stack</span>
+      </div>
+      <div className="grid md:grid-cols-[230px_1fr]">
+        <div className="hidden border-r border-line bg-[#faf9f6] p-4 md:block">
+          <div className="mb-3 text-[11px] font-medium uppercase tracking-[.08em] text-mute">Stack</div>
+          {[["fix: idempotency keys", "merged"], ["Add retry queue", "you are here"], ["Backoff and jitter", "review"], ["Docs for retries", "draft"]].map(([t, s], n) => (
+            <div key={t} className={`mb-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] ${n === 1 ? "bg-white shadow-[0_0_0_1px_#e0ddd5]" : ""}`}>
+              <span className={`h-2 w-2 flex-none rounded-full ${n === 0 ? "bg-[#1d6b34]" : n === 1 ? "bg-accent" : "bg-[#c9c6bd]"}`} /><span className="flex-1 truncate">{t}</span><span className="text-[11px] text-mute">{s}</span></div>))}
+        </div>
+        <div className="min-w-0 p-5">
+          {files.map(([f, c]) => (<div key={f} className="mb-2 flex justify-between rounded-lg border border-line px-3 py-2 font-mono text-xs"><span>{f}</span><span className="text-mute">{c}</span></div>))}
+          <pre className="mt-3 overflow-x-auto rounded-lg bg-[#faf9f6] p-3 font-mono text-[12px] leading-6"><span className="block text-mute">@@ lib/queue.ts</span><span className="block bg-[#fdecec] text-[#9b1c1c]">- await send(order);</span><span className="block bg-[#e8f3ea] text-[#17592b]">+ await retry(() =&gt; send(order), {"{"} attempts: 5 {"}"});</span><span className="block text-mute">  log.info(&quot;queued&quot;, order.id);</span></pre>
+          <div className="mt-3 flex gap-3 rounded-lg border border-line p-3 text-[13px]"><span className="grid h-6 w-6 flex-none place-items-center rounded-full bg-ink text-[11px] text-white">AI</span><span className="text-mute"><b className="font-medium text-ink">Reviewer</b> This retries on every error, including validation failures. Limit it to network errors?</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const features = [
+  ["Stacked changes", "Break big work into small, reviewable pull requests that build on each other. Restack and resolve conflicts across the whole stack with one command.", ["Branch, restack and sync from the CLI", "Review each layer on its own", "Never wait on a parent PR again"]],
+  ["Review that keeps up", "Every PR gets a fast first pass that catches real bugs, so humans spend their time on design and intent.", ["High-signal comments, low noise", "Suggested fixes you can apply in one click", "Learns your team's conventions"]],
+  ["A merge queue that understands stacks", "Land a whole stack in order. Checks run against the real merge result, so main stays green.", ["Stack-aware ordering", "Automatic rebase and retry", "Clear status on every PR"]],
+];
+const plans = [
+  ["Hobby", "$0", "For individuals and open source.", ["Unlimited public repos", "Stacked changes CLI", "Community support"]],
+  ["Team", "$24", "per seat, billed monthly.", ["Everything in Hobby", "Private repos", "AI review and merge queue", "Priority support"]],
+  ["Enterprise", "Custom", "For larger orgs.", ["Everything in Team", "SSO and audit logs", "Self-hosted option", "Dedicated manager"]],
 ];
 const faqs = [
-  ["How long does setup take?", "Most teams connect their repo and ship their first change in under ten minutes."],
-  ["Can I self-host?", "Yes. The Scale plan includes a self-hosted option with the same features."],
-  ["Is there a free trial?", "Every paid plan starts with a 14 day trial. No card needed."],
-  ["How does billing work?", "Per active seat, monthly or yearly. Add or remove seats whenever you like."],
+  ["How long does setup take?", "Connect GitHub and install the CLI. Most teams ship their first stack within ten minutes."],
+  ["Does it work with our existing repos?", "Yes. It sits on top of normal Git branches and GitHub pull requests."],
+  ["Can we self-host?", "The Enterprise plan includes a self-hosted option."],
+  ["Is there a free trial?", "Team starts with a 30 day trial. No card needed."],
 ];
-
-function Viz({ k }: { k: string }) {
-  if (k === "preview") return (
-    <div className="mt-6 grid grid-cols-3 gap-3">{["feat/login", "fix/cart", "feat/search"].map((b, n) => (
-      <div key={b} className="rounded-xl border border-white/10 bg-black/30 p-3"><div className="h-20 rounded-lg bg-gradient-to-br from-[#6d5cf5]/60 to-[#4cc9f0]/40" style={{ opacity: 1 - n * 0.15 }} /><div className="mt-3 font-mono text-[11px] text-white/60">{b}</div><div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-300"><span className="dot h-1.5 w-1.5 rounded-full bg-emerald-300" />Ready</div></div>))}</div>);
-  if (k === "ci") return (
-    <div className="mt-6 space-y-2 font-mono text-[11px]">{["lint", "types", "tests", "build"].map((s) => (<div key={s} className="flex items-center justify-between rounded-lg bg-black/30 px-3 py-2"><span className="text-white/70">{s}</span><span className="text-emerald-300">passed</span></div>))}</div>);
-  if (k === "roll") return (
-    <div className="mt-6"><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[68%] rounded-full bg-gradient-to-r from-[#8b7bff] to-[#7cf2c4]" /></div><div className="mt-3 flex justify-between font-mono text-[11px] text-white/55"><span>5%</span><span className="text-white">68% live</span><span>100%</span></div></div>);
-  return (
-    <svg viewBox="0 0 400 110" className="mt-6 w-full"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#8b7bff" stopOpacity=".5" /><stop offset="1" stopColor="#8b7bff" stopOpacity="0" /></linearGradient></defs>
-      <path d="M0 90 C40 80 60 85 100 60 S160 70 200 45 S290 55 330 25 S380 20 400 10 V110 H0Z" fill="url(#g)" /><path d="M0 90 C40 80 60 85 100 60 S160 70 200 45 S290 55 330 25 S380 20 400 10" fill="none" stroke="#8b7bff" strokeWidth="2.5" /></svg>);
-}
+const cols = [["Product", ["Stacked changes", "Code review", "Merge queue", "Insights", "Pricing"]], ["Resources", ["Docs", "Blog", "Guides", "Changelog", "Status"]], ["Company", ["About", "Careers", "Contact", "Security"]], ["Legal", ["Privacy", "Terms", "DPA"]]] as const;
 
 export default function Page() {
   return (
-    <main className="relative">
-      <nav className="fixed inset-x-0 top-0 z-50 border-b border-white/[.06] bg-[#07070b]/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <a href="#" className="flex items-center gap-2 font-semibold tracking-tight"><span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#9a8cff] to-[#4cc9f0] text-black">N</span>Northwind</a>
-          <div className="hidden gap-8 text-sm text-white/60 md:flex"><a href="#product" className="hover:text-white">Product</a><a href="#features" className="hover:text-white">Features</a><a href="#pricing" className="hover:text-white">Pricing</a><a href="#faq" className="hover:text-white">FAQ</a></div>
-          <div className="flex items-center gap-2"><a href="#" className="hidden px-3 text-sm text-white/70 hover:text-white sm:block">Log in</a><a href="#pricing" className="btn btn-primary !py-2 !text-sm">Get started</a></div>
+    <>
+      <Nav />
+      <main>
+        <section className="mx-auto max-w-[1200px] px-5 pb-20 pt-40 md:pt-48">
+          <h1 className="rise max-w-4xl text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-6xl md:text-[5.2rem]">The next generation of code review.</h1>
+          <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-mute" style={{ animationDelay: "80ms" }}>Filler pitch: stacked pull requests, fast reviews and a merge queue that keeps main green. Built for teams that ship every day.</p>
+          <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: "160ms" }}>
+            <a href="#" className="btn btn-dark !h-11 !px-5">Get started <span className="arr">&rarr;</span></a>
+            <a href="#pricing" className="btn btn-line !h-11 !px-5">View pricing</a>
+            <span className="text-sm text-mute">Free for 30 days. No credit card.</span>
+          </div>
+          <div className="rise mt-16" style={{ animationDelay: "240ms" }}><PRMock /></div>
+        </section>
+
+        <section className="border-y border-line py-10">
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-5 text-xl font-semibold tracking-tight text-[#a8a59c]">
+            <span className="w-full text-xs font-medium uppercase tracking-[.1em] text-mute md:w-auto">Used by teams at</span>{["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Soylent"].map((l) => (<span key={l}>{l}</span>))}
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-[1200px] px-5 py-12">
+          {features.map(([t, d, b], n) => (
+            <section key={t as string} className="grid items-center gap-10 border-b border-line py-16 last:border-0 md:grid-cols-2 md:gap-16">
+              <div className={n % 2 ? "md:order-2" : ""}>
+                <div className="font-mono text-xs text-mute">0{n + 1}</div>
+                <h2 className="mt-3 max-w-md text-3xl font-semibold leading-tight tracking-[-0.03em] md:text-[2.6rem]">{t as string}</h2>
+                <p className="mt-4 max-w-md leading-relaxed text-mute">{d as string}</p>
+                <ul className="mt-6 space-y-2.5 text-[15px]">{(b as string[]).map((x) => (<li key={x} className="flex gap-2.5"><Check />{x}</li>))}</ul>
+                <a href="#" className="btn btn-line mt-8">Learn more <span className="arr">&rarr;</span></a>
+              </div>
+              <div className={`rounded-2xl border border-line bg-[#f3f1ec] p-6 ${n % 2 ? "md:order-1" : ""}`}>
+                <div className="space-y-2.5 rounded-xl border border-line bg-white p-4 font-mono text-[12px]">
+                  {(n === 0 ? ["main", "feat/retry-queue", "feat/backoff", "docs/retries"] : n === 1 ? ["Possible null on line 42", "Missing test for empty input", "Looks good: naming and types"] : ["#481 merged", "#482 checks running", "#483 queued", "#484 queued"]).map((r, i) => (
+                    <div key={r} className="flex items-center gap-3 rounded-md border border-line px-3 py-2.5" style={{ marginLeft: n === 0 ? i * 14 : 0 }}><span className={`h-2 w-2 rounded-full ${i === 0 && n !== 1 ? "bg-[#1d6b34]" : i === 1 ? "bg-accent" : "bg-[#c9c6bd]"}`} />{r}</div>))}
+                </div>
+              </div>
+            </section>))}
         </div>
-      </nav>
 
-      <section className="relative overflow-hidden px-5 pb-24 pt-36 md:pt-44">
-        <div className="grid-bg absolute inset-0" />
-        <div className="glow -left-20 top-0 h-[420px] w-[420px] bg-[#6d5cf5]/45" /><div className="glow -right-24 top-24 h-[380px] w-[380px] bg-[#4cc9f0]/25" />
-        <div className="relative mx-auto max-w-4xl text-center">
-          <Reveal><a href="#features" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1.5 pl-2 pr-4 text-xs text-white/75"><span className="rounded-full bg-gradient-to-r from-[#8b7bff] to-[#4cc9f0] px-2 py-0.5 font-semibold text-black">New</span>Instant previews are here &rarr;</a></Reveal>
-          <Reveal delay={80}><h1 className="grad-text mt-7 text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-7xl md:text-[5.6rem]">Ship software<br />without the <span className="grad-accent">chaos.</span></h1></Reveal>
-          <Reveal delay={160}><p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-white/60">Filler pitch: one honest sentence about what your product does. Faster reviews, calmer releases, and a team that actually enjoys shipping.</p></Reveal>
-          <Reveal delay={240}><div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"><a href="#pricing" className="btn btn-primary w-full sm:w-auto">Start for free &rarr;</a><a href="#product" className="btn btn-ghost w-full sm:w-auto">See how it works</a></div><p className="mt-4 text-xs text-white/40">Free forever for small teams. No card needed.</p></Reveal>
+        <section className="mx-auto max-w-[1200px] px-5 py-12">
+          <figure className="rounded-2xl border border-line bg-white p-8 md:p-14">
+            <blockquote className="max-w-3xl text-2xl font-medium leading-snug tracking-[-0.02em] md:text-[2rem]">Filler testimonial. We went from waiting days on reviews to merging several times a day.</blockquote>
+            <figcaption className="mt-6 text-sm text-mute"><b className="font-medium text-ink">Jane Doe</b>, VP Engineering, Acme</figcaption>
+          </figure>
+        </section>
+
+        <section id="pricing" className="mx-auto max-w-[1200px] px-5 py-24">
+          <h2 className="max-w-lg text-4xl font-semibold tracking-[-0.035em] md:text-5xl">Pricing</h2>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {plans.map(([n, p, d, f], i) => (
+              <div key={n as string} className={`rounded-2xl border p-7 ${i === 1 ? "border-ink bg-white" : "border-line bg-white/50"}`}>
+                <div className="text-sm font-medium">{n as string}</div>
+                <div className="mt-3 text-4xl font-semibold tracking-[-0.03em]">{p as string}</div>
+                <div className="mt-1 text-sm text-mute">{d as string}</div>
+                <a href="#" className={`btn mt-6 w-full ${i === 1 ? "btn-dark" : "btn-line"}`}>{i === 2 ? "Contact sales" : "Get started"}</a>
+                <ul className="mt-6 space-y-2.5 text-sm">{(f as string[]).map((x) => (<li key={x} className="flex gap-2.5"><Check />{x}</li>))}</ul>
+              </div>))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-3xl px-5 pb-24">
+          <h2 className="mb-8 text-3xl font-semibold tracking-[-0.03em]">Frequently asked questions</h2>
+          <div className="border-t border-line">{faqs.map(([q, a]) => (
+            <details key={q} className="border-b border-line"><summary className="flex items-center justify-between gap-4 py-5 font-medium">{q}<span className="plus text-2xl font-light text-mute transition-transform">+</span></summary><p className="pb-5 pr-10 text-mute">{a}</p></details>))}</div>
+        </section>
+
+        <section className="px-5 pb-20">
+          <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 rounded-2xl bg-ink p-10 text-[#fbfaf8] md:flex-row md:items-center md:p-14">
+            <h2 className="max-w-md text-3xl font-semibold leading-tight tracking-[-0.03em] md:text-4xl">Ship your next change in layers.</h2>
+            <a href="#" className="btn !h-12 bg-[#fbfaf8] !px-6 text-ink hover:bg-white">Get started <span className="arr">&rarr;</span></a>
+          </div>
+        </section>
+      </main>
+      <footer className="border-t border-line px-5 py-14">
+        <div className="mx-auto grid max-w-[1200px] gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+          <div><Logo /><p className="mt-4 max-w-[220px] text-sm text-mute">Placeholder brand and copy.</p></div>
+          {cols.map(([h, l]) => (<div key={h}><div className="mb-4 text-sm font-medium">{h}</div><ul className="space-y-2.5 text-sm text-mute">{l.map((x) => (<li key={x}><a href="#" className="hover:text-ink">{x}</a></li>))}</ul></div>))}
         </div>
-        <Reveal delay={320} className="relative mx-auto mt-16 max-w-5xl"><div className="float" id="product"><ProductTabs /></div></Reveal>
-      </section>
-
-      <section className="border-y border-white/[.06] py-10">
-        <p className="mb-6 text-center text-xs uppercase tracking-[.2em] text-white/40">Trusted by teams who ship</p>
-        <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]"><div className="marquee flex w-max gap-14 pr-14">{[...logos, ...logos].map((l, n) => (<span key={n} className="text-2xl font-semibold tracking-tight text-white/35">{l}</span>))}</div></div>
-      </section>
-
-      <section id="features" className="mx-auto max-w-6xl px-5 py-28">
-        <Reveal><div className="max-w-2xl"><p className="text-sm font-medium text-[#8b7bff]">Features</p><h2 className="grad-text mt-3 text-4xl font-semibold tracking-tight md:text-6xl">Everything you need. Nothing you don&apos;t.</h2></div></Reveal>
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {bento.map((b, n) => (
-            <Reveal key={b.t} delay={n * 80} className={b.c}>
-              <Spotlight className="card card-hover h-full p-7"><h3 className="text-xl font-semibold tracking-tight">{b.t}</h3><p className="mt-2 max-w-md text-sm leading-relaxed text-white/60">{b.d}</p><Viz k={b.viz} /></Spotlight>
-            </Reveal>))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5">
-        <div className="card grid gap-10 p-10 text-center md:grid-cols-3">
-          {[[40, "%", "faster to merge"], [12000, "+", "teams on board"], [99, ".9%", "uptime"]].map(([v, s, l]) => (
-            <div key={String(l)}><div className="grad-text text-5xl font-semibold tracking-tight md:text-6xl"><Count to={v as number} suffix={s as string} /></div><div className="mt-2 text-sm text-white/55">{l}</div></div>))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-4xl px-5 py-28 text-center">
-        <Reveal><p className="grad-text text-2xl font-medium leading-snug tracking-tight md:text-4xl">&ldquo;Filler testimonial. We went from waiting days on reviews to shipping several times a day. It&apos;s the first tool the whole team actually likes.&rdquo;</p>
-          <div className="mt-8 flex items-center justify-center gap-3 text-left"><span className="h-11 w-11 rounded-full bg-gradient-to-br from-[#8b7bff] to-[#4cc9f0]" /><div><div className="text-sm font-medium">Jane Doe</div><div className="text-xs text-white/50">VP Engineering, Acme</div></div></div></Reveal>
-      </section>
-
-      <section id="pricing" className="mx-auto max-w-6xl px-5 pb-28">
-        <Reveal><div className="mb-10 text-center"><p className="text-sm font-medium text-[#8b7bff]">Pricing</p><h2 className="grad-text mt-3 text-4xl font-semibold tracking-tight md:text-6xl">Simple, honest pricing.</h2></div></Reveal>
-        <Pricing />
-      </section>
-
-      <section id="faq" className="mx-auto max-w-3xl px-5 pb-28">
-        <h2 className="grad-text mb-10 text-center text-4xl font-semibold tracking-tight">Questions, answered.</h2>
-        <div className="space-y-3">{faqs.map(([q, a]) => (
-          <details key={q} className="card group px-6 py-5"><summary className="flex items-center justify-between gap-4 font-medium">{q}<span className="plus text-2xl font-light text-white/50 transition-transform">+</span></summary><p className="mt-3 text-sm leading-relaxed text-white/60">{a}</p></details>))}</div>
-      </section>
-
-      <section className="px-5 pb-24">
-        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#2a2170] via-[#171233] to-[#0b1a2a] p-10 text-center md:p-20">
-          <div className="glow left-1/2 top-0 h-72 w-72 -translate-x-1/2 bg-[#8b7bff]/40" />
-          <h2 className="grad-text relative text-4xl font-semibold tracking-tight md:text-6xl">Ready to ship calmly?</h2>
-          <p className="relative mx-auto mt-4 max-w-md text-white/65">Join thousands of teams. Set up in minutes, free to start.</p>
-          <a href="#pricing" className="btn btn-primary relative mt-8">Get started free &rarr;</a>
-        </div>
-      </section>
-
-      <footer className="border-t border-white/[.06] px-5 py-12">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 text-sm text-white/45 md:flex-row"><span>&copy; 2026 Northwind. Placeholder brand.</span><div className="flex gap-6"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div></div>
+        <div className="mx-auto mt-12 max-w-[1200px] text-xs text-mute">&copy; 2026 Northwind</div>
       </footer>
-    </main>
+    </>
   );
 }
