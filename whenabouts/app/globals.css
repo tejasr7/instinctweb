@@ -28,13 +28,9 @@ body { background:#f3eee4; color:#121624; font-family:var(--font-sans); -webkit-
 @keyframes rise { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:none } }
 .rv { opacity:0; transform:translateY(24px); transition:opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
 .rv.in { opacity:1; transform:none; }
-.ticket { position:relative; background:#fffaf0; border-radius:14px; }
-.perf { border-top:2px dashed rgba(18,22,36,.18); }
-@keyframes pulse { 0% { transform:scale(1); opacity:.7 } 100% { transform:scale(2.6); opacity:0 } }
-.ping { transform-origin:center; transform-box:fill-box; animation:pulse 2s ease-out infinite; }
 @keyframes blink { 50% { opacity:0 } }
 .caret::after { content:""; display:inline-block; width:2px; height:1em; background:#ff5a1f; margin-left:2px; vertical-align:-.12em; animation:blink 1s steps(1) infinite; }
 details > summary { list-style:none; cursor:pointer; }
 details > summary::-webkit-details-marker { display:none; }
 details[open] .plus { transform:rotate(45deg); }
-@media (prefers-reduced-motion: reduce) { .rise,.ping,.caret::after { animation:none } .rv { opacity:1; transform:none; transition:none } html{scroll-behavior:auto} }
+@media (prefers-reduced-motion: reduce) { .rise,.caret::after { animation:none } .rv { opacity:1; transform:none; transition:none } html{scroll-behavior:auto} }
